@@ -17,6 +17,7 @@ import com.revrobotics.spark.SparkBase.ResetMode;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
+import edu.wpi.first.wpilibj.DigitalInput;
 // import edu.wpi.first.wpilibj.drive.RobotDriveBase.MotorType;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -28,6 +29,9 @@ public class MotorSubsystem extends SubsystemBase {
   // private final RelativeEncoder rightEncoder = m_rightMotor.getEncoder();
   private final RelativeEncoder PIDEncoder = m_PIDMotor.getEncoder();
   private final SparkMaxConfig motorConfig = new SparkMaxConfig();
+
+  private final DigitalInput limitSwitch = new DigitalInput(9);
+
   /** Creates a new ExampleSubsystem. */
   public MotorSubsystem() {
     PIDEncoder.setPosition(0);
@@ -54,6 +58,7 @@ public class MotorSubsystem extends SubsystemBase {
     motorConfig.smartCurrentLimit(80);
 
     m_PIDMotor.configure(motorConfig, ResetMode.kResetSafeParameters, PersistMode.kNoPersistParameters);
+    goToPosition0();
   }
 
   /**
@@ -75,13 +80,48 @@ public class MotorSubsystem extends SubsystemBase {
     // Subsystem::RunOnce implicitly requires `this` subsystem.
     return runOnce(
         () -> {
-          pidController.setReference(10.0, ControlType.kMAXMotionPositionControl, ClosedLoopSlot.kSlot0);
+          pidController.setReference(539.0, ControlType.kMAXMotionPositionControl, ClosedLoopSlot.kSlot0);
         });
+  }
+
+  public Command goForward() {
+    return run(
+        () -> {
+          if (limitSwitch.get()) {
+            m_PIDMotor.set(0.3);
+          } else {
+            m_PIDMotor.set(0.0);
+          }
+        });
+  }
+
+  public Command goBackward() {
+    return run(
+        () -> {
+          if (limitSwitch.get()) {
+            m_PIDMotor.set(-0.3);
+          } else {
+            m_PIDMotor.set(0.0);
+          }
+        });
+  }
+
+  public Command stop() {
+    return runOnce(
+      () -> {
+        m_PIDMotor.set(0.0);
+      });
   }
 
   @Override
   public void periodic() {
+    // if (limitSwitch.get()) {
+    //   System.out.println("yes");
+    // } else {
+    //   System.out.println("no");
+    // }
     // This method will be called once per scheduler run
+    System.out.println(PIDEncoder.getPosition());
   }
 
   @Override

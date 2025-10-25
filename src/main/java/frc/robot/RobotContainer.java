@@ -50,6 +50,12 @@ public class RobotContainer {
         .onTrue(m_MotorSubsystem.goToPosition0());
     new JoystickButton(m_subsystemController, Button.kB.value)
         .onTrue(m_MotorSubsystem.goToPosition1());
+    new JoystickButton(m_subsystemController, Button.kX.value)
+        .onTrue(m_MotorSubsystem.goForward())
+        .onFalse(m_MotorSubsystem.stop());
+    new JoystickButton(m_subsystemController, Button.kY.value)
+        .onTrue(m_MotorSubsystem.goBackward())
+        .onFalse(m_MotorSubsystem.stop());
   }
 
   /**
